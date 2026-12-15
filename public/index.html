@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editing by Rakibul - HTML to APK</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#090d17;color:white;font-family:Arial,sans-serif}
+.container{max-width:480px;margin:30px auto;background:#131c2d;padding:22px;border:1px solid #263750;border-radius:20px}
+h2{text-align:center;color:#56c8ff}
+.sub{text-align:center;color:#9baac0}
+label{display:block;margin:20px 0 8px}
+input{width:100%;padding:14px;border:1px solid #35445b;border-radius:10px;background:#0b1422;color:white}
+button{width:100%;padding:15px;margin-top:22px;border:0;border-radius:12px;background:#159ee8;color:white;font-size:16px;font-weight:bold}
+button:disabled{opacity:.5}
+#status{margin-top:20px;text-align:center;color:#65d5ff;white-space:pre-wrap}
+#logoPreview{width:75px;height:75px;object-fit:cover;border-radius:16px;display:none;margin:10px auto}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>EDITING BY RAKIBUL</h2>
+<p class="sub">HTML to Android APK Converter</p>
+<form id="form">
+<label>HTML File</label>
+<input type="file" name="html" accept=".html,.htm,text/html" required>
+<label>App Logo</label>
+<input type="file" name="logo" accept="image/png,image/jpeg,image/webp" required>
+<img id="logoPreview">
+<label>App Name</label>
+<input name="appName" placeholder="My Android App" required maxlength="40">
+<label>Package Name</label>
+<input name="packageName" value="com.rakibul.myapp" required>
+<button id="buildBtn" type="submit">GENERATE APK</button>
+</form>
+<div id="status">Ready to build your Android app.</div>
+</div>
+<script>
+const form=document.getElementById('form');
+const statusBox=document.getElementById('status');
+const btn=document.getElementById('buildBtn');
+
+document.querySelector('[name="logo"]').addEventListener('change',e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ const img=document.getElementById('logoPreview');
+ img.src=URL.createObjectURL(file);
+ img.style.display='block';
+});
+
+form.addEventListener('submit',async e=>{
+ e.preventDefault();
+ btn.disabled=true;
+ statusBox.textContent='APK তৈরি হচ্ছে... অপেক্ষা করুন।';
+ try{
+  const response=await fetch('/api/build',{method:'POST',body:new FormData(form)});
+  if(!response.ok){
+   let error={};
+   try{error=await response.json()}catch{}
+   throw new Error(error.error||'Build failed');
+  }
+  const blob=await response.blob();
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='Editing-By-Rakibul.apk';
+  a.click();
+  URL.revokeObjectURL(url);
+  statusBox.textContent='APK তৈরি সম্পন্ন হয়েছে!';
+ }catch(err){
+  statusBox.textContent='Error: '+err.message;
+ }finally{
+  btn.disabled=false;
+ }
+});
+</script>
+</body>
+</html>
